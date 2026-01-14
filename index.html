@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe</title>
+
+<style>
+  body {
+    height: 100vh;
+    margin: 0;
+    background: #3E6277;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    color: #fff;
+  }
+
+  h1 {
+    margin-bottom: 12px;
+    color: #F6B26B;
+  }
+
+  .container {
+    position: relative;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 100px);
+    gap: 10px;
+  }
+
+  .cell {
+    width: 100px;
+    height: 100px;
+    background: #557F9B;
+    border: 2px solid #BFBFBF;
+    font-size: 48px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .cell:hover {
+    background: #9BCB82;
+    color: #000;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  button {
+    margin-top: 15px;
+    padding: 8px 20px;
+    background: #F6B26B;
+    border: none;
+    color: #000;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #9BCB82;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe</h1>
+
+<div class="container">
+  <div class="board" id="board"></div>
+  <canvas id="line" width="320" height="320"></canvas>
+</div>
+
+<button onclick="restartGame()">Restart</button>
+
+<script>
+const board = document.getElementById("board");
+const canvas = document.getElementById("line");
+const ctx = canvas.getContext("2d");
+
+let cells = Array(9).fill("");
+let currentPlayer = "X";
+
+const wins = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+function drawBoard() {
+  board.innerHTML = "";
+  cells.forEach((val, i) => {
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.innerText = val;
+    div.onclick = () => play(i);
+    board.appendChild(div);
+  });
+}
+
+function play(i) {
+  if (cells[i]) return;
+
+  cells[i] = currentPlayer;
+  drawBoard();
+
+  const win = checkWin();
+  if (win) {
+    drawLine(win);
+    setTimeout(() => alert(currentPlayer + " Wins!"), 200);
+    return;
+  }
+
+  if (!cells.includes("")) {
+    alert("Draw!");
+    return;
+  }
+
+  currentPlayer = currentPlayer === "X" ? "O" : "X";
+}
+
+function checkWin() {
+  for (let p of wins) {
+    if (p.every(i => cells[i] === currentPlayer)) return p;
+  }
+  return null;
+}
+
+function drawLine(p) {
+  const pos = [
+    [50,50],[160,50],[270,50],
+    [50,160],[160,160],[270,160],
+    [50,270],[160,270],[270,270]
+  ];
+
+  ctx.strokeStyle = "#F6B26B";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(...pos[p[0]]);
+  ctx.lineTo(...pos[p[2]]);
+  ctx.stroke();
+}
+
+function restartGame() {
+  cells = Array(9).fill("");
+  currentPlayer = "X";
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawBoard();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
